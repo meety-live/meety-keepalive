@@ -1,0 +1,23 @@
+name: keep-alive
+
+# Render's free web service sleeps after 15 idle minutes, and a sleeping free
+# service comes back with an empty disk. A request every 10 minutes keeps it up.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping Meety
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 40 https://meety-n1e9.onrender.com/)
+          echo "HTTP $code"
